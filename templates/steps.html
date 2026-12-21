@@ -1,0 +1,2 @@
+<div class="progress" aria-label="Incident progress">
+{% for k,v in stages %}<span {% if k == case.stage %}aria-current="step"{% endif %}>{{ v }}</span>{% endfor %}</div>

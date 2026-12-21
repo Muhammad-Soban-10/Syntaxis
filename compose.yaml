@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${PGDATABASE:?Set PGDATABASE}
+      POSTGRES_USER: ${PGUSER:?Set PGUSER}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Set PGPASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 4s
+      timeout: 3s
+      retries: 15
+  web:
+    build: .
+    environment:
+      PGHOST: db
+      PGDATABASE: ${PGDATABASE:?Set PGDATABASE}
+      PGUSER: ${PGUSER:?Set PGUSER}
+      PGPASSWORD: ${PGPASSWORD:?Set PGPASSWORD}
+    ports:
+      - "127.0.0.1:${PM_PORT:-8787}:8787"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - runtime:/app/.runtime
+volumes:
+  pgdata:
+  runtime:

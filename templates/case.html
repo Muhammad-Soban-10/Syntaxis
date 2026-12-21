@@ -1,0 +1,33 @@
+{% extends 'base.html' %}{% load ui %}{% block title %}{{ case.ref }}{% endblock %}{% block main %}
+<div class="row tools"><a href="/incidents/" class="accent">{% icon 'back' %} Incidents</a><div class="inline"><button id="print">{% icon 'print' %} Print report</button><a class="btn" href="{% url 'export' case.pk %}">{% icon 'export' %} JSON</a></div></div>
+<div class="heading"><div><div class="inline"><code>{{ case.ref }}</code><span class="pill {{ case.severity }}"><i></i>{{ case.get_severity_display }}</span><span class="state {{ case.stage }}">{{ case.get_stage_display }}</span></div>
+<h1 class="wrap">{{ case.title }}</h1><p>Reported {{ case.created|date:"M j, Y · H:i" }} UTC for {{ case.client.label }}</p></div></div>
+{% include 'steps.html' %}<div class="columns"><div class="stack">
+<section class="glass panel"><h2>Incident details</h2><dl><dt>Category</dt><dd>{{ case.get_kind_display }}</dd><dt>Affected asset</dt><dd>{{ case.asset }}</dd><dt>Assigned to</dt><dd>{{ case.analyst.label|default:"Unassigned" }}</dd></dl><div class="wrap">{{ case.details }}</div>
+{% if case.resolution %}<div class="result"><h3>Resolution</h3><div class="wrap">{{ case.resolution }}</div></div>{% endif %}</section>
+<section class="glass panel"><h2>Case timeline</h2>
+{% if 'message' in ops %}<form method="post" class="stack composer">{% include 'token.html' %}
+<textarea name="message" rows="3" maxlength="3000" placeholder="Write a case update…" aria-label="Update" required></textarea>
+<div class="row">{% if 'note' in ops %}<select name="action" aria-label="Visibility"><option value="message">Shared with client</option><option value="note">Staff only</option></select>{% else %}<input type="hidden" name="action" value="message">{% endif %}<button class="primary">{% icon 'send' %} Post update</button></div></form>{% endif %}
+{% include 'timeline.html' %}</section>
+</div><div class="stack">
+{% if case.stage != 'closed' %}<section class="glass panel stack actions"><h2>Next steps</h2>
+{% if 'assign' in ops %}<form method="post" class="stack">{% include 'token.html' %}
+<label>Assign to<select name="analyst" required><option value="">Choose analyst</option>{% for a in analysts %}{% if a.pk != case.analyst_id %}<option value="{{ a.pk }}">{{ a.label }}</option>{% endif %}{% endfor %}</select></label>
+{% if case.analyst %}<small>Reassignment returns the case to triage and withdraws pending estimates.</small>{% endif %}
+<button name="action" value="assign">Assign analyst</button></form>{% endif %}
+{% if 'investigate' in ops %}<form method="post">{% include 'token.html' %}<button class="primary" name="action" value="investigate">Start investigation</button></form>{% endif %}
+{% if 'resolve' in ops %}<form method="post" class="stack">{% include 'token.html' %}<label>Resolution summary<textarea name="resolution" rows="3" maxlength="4000" required></textarea></label><button class="primary" name="action" value="resolve">Submit resolution</button></form>{% endif %}
+{% if 'close' in ops %}<form method="post">{% include 'token.html' %}<button name="action" class="primary" value="close">Accept & close case</button><small>Final action. Pending estimates will be withdrawn.</small></form>
+<form method="post" class="stack">{% include 'token.html' %}<label>What remains unresolved?<input name="reason" maxlength="1000" required></label><button name="action" value="reopen">Reopen case</button></form>{% endif %}
+{% if 'priority' in ops %}<details><summary>Change severity</summary><form method="post" class="stack">{% include 'token.html' %}<select name="severity" aria-label="New severity">{% for k,v in severities %}{% if k != case.severity %}<option value="{{ k }}">{{ v }}</option>{% endif %}{% endfor %}</select><input name="reason" aria-label="Reason for change" required maxlength="500" placeholder="Reason for change"><button name="action" value="priority">Update severity</button></form></details>{% endif %}
+{% if user.role == 'client' and case.opened %}<p>Our team will post updates on the timeline. Share any additional context or evidence here.</p>{% elif user.role == 'analyst' and not case.opened %}<p>Awaiting client review.</p>{% endif %}
+</section>{% endif %}
+<section class="glass panel stack"><h2>Evidence</h2>
+{% for file in files %}<div class="file"><a class="accent" href="{% url 'download' file.pk %}">{% icon 'download' %} {{ file.name }}</a><small>{{ file.size|filesizeformat }} · SHA-256</small><code>{{ file.digest }}</code></div>{% empty %}<small>No attachments yet.</small>{% endfor %}
+{% if 'upload' in ops %}<form method="post" class="stack" enctype="multipart/form-data">{% include 'token.html' %}<input aria-label="Evidence file" type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.txt,.log,.json,.csv" required><small>PDF, image, TXT, LOG, CSV or JSON · 5 MB max. Shared with the case team and client. Files are not scanned.</small><button name="action" value="upload">{% icon 'upload' %} Attach file</button></form>{% endif %}</section>
+<section class="glass panel stack"><h2>Estimates</h2><small>Simulated credits only. No real payment.</small>
+{% for q in quotes %}<div class="stack"><b>{{ q.units }} credits · {{ q.status }}</b><div class="wrap">{{ q.scope }}</div>
+{% if q.status == 'Pending' and 'accept' in ops %}<form method="post" class="inline">{% include 'token.html' %}<input type="hidden" name="quote_id" value="{{ q.pk }}"><button class="primary" name="action" value="accept">Accept</button><button name="action" value="decline">Decline</button></form>{% endif %}</div>{% endfor %}
+{% if 'quote' in ops %}<details><summary>Propose an estimate</summary><form method="post" class="stack">{% include 'token.html' %}<label>Scope<input name="scope" maxlength="240" required></label><label>Credits<input name="credits" type="number" min="1" max="999999" required></label><button name="action" value="quote">Send estimate</button></form></details>{% endif %}</section></div></div>
+{% endblock %}

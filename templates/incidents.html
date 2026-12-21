@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% load ui %}{% block title %}Incidents{% endblock %}{% block main %}
+<div class="heading"><div><h1>Incidents</h1><p>{{ cases.paginator.count }} matching record{{ cases.paginator.count|pluralize }}</p></div>{% if user.role != 'analyst' %}<a class="primary" href="/incidents/new/">{% icon 'plus' %} Report incident</a>{% endif %}</div>
+<section class="glass listing"><form class="filters">
+<input name="q" value="{{ query }}" placeholder="Title, asset or ID" maxlength="100" aria-label="Filter by title, asset or ID">
+<select name="status" aria-label="Status"><option value="">All statuses</option><option value="open" {% if status == 'open' %}selected{% endif %}>Open incidents</option><option value="done" {% if status == 'done' %}selected{% endif %}>Resolved and closed</option>{% for k,v in stages %}<option value="{{ k }}" {% if k == status %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+<select name="severity" aria-label="Severity"><option value="">All severities</option>{% for k,v in severities %}<option value="{{ k }}" {% if k == sev %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+<button>{% icon 'filter' %} Apply</button><a href="/incidents/" class="accent">Reset</a></form>
+{% include 'table.html' %}{% include 'pages.html' with page=cases %}</section>{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load ui %}{% block main %}
+<div class="heading"><div><h1>{% if user.role == 'client' %}My incidents{% elif user.role == 'analyst' %}Investigation overview{% else %}Incident overview{% endif %}</h1>
+<p>{% if user.role == 'client' %}Track your reports and review proposed resolutions.{% elif user.role == 'analyst' %}Monitor your assigned cases and prioritize investigations.{% else %}Monitor incident volume, severity and response activity.{% endif %}</p></div>
+{% if user.role != 'analyst' %}<a class="primary" href="/incidents/new/">{% icon 'plus' %} Report incident</a>{% else %}<a class="primary" href="/incidents/?status=open">Open my queue {% icon 'arrow' %}</a>{% endif %}</div>
+<div class="metrics">{% for name,n,ic,kind,url in cards %}<a href="/incidents/{{ url }}" class="glass metric {{ kind }}"><span class="tile">{% icon ic %}</span><div><span>{{ name }}</span><strong>{{ n }}</strong></div><span class="jump">{% icon 'arrow' %}</span></a>{% endfor %}</div>
+<div class="plots"><section class="glass chart"><div class="row"><h2>Incident trends</h2>
+<form method="get" class="period"><label><span class="sr">Date range</span><select name="days" id="period">{% for n in periods %}<option value="{{ n }}" {% if days == n %}selected{% endif %}>Last {{ n }} days</option>{% endfor %}</select></label><noscript><button>Apply</button></noscript></form></div>
+<div class="legend"><span><i></i>Reported</span><span><i></i>Resolved</span></div>
+<div id="trend" aria-label="Reported and resolved by day"><div id="tip" hidden></div></div>
+{{ chart|json_script:"chart" }}</section>
+<section class="glass breakdown"><div class="row"><h2>Open by severity</h2>{% icon 'chart' %}</div>
+<div class="distribution"><div class="ring"><svg id="ring" viewBox="0 0 160 160" aria-hidden="true"></svg><div><strong>{{ open_count }}</strong>Open</div></div>
+<div class="levels">{% for k,v,n in levels %}<a class="{{ k }}" href="/incidents/?status=open&severity={{ k }}"><i></i>{{ v }}<b>{{ n }}</b></a>{% endfor %}</div></div></section></div>
+<section class="glass listing"><div class="row"><h2>Recent incidents</h2><a class="accent" href="/incidents/">View all {% icon 'arrow' %}</a></div>{% include 'table.html' %}</section>{% endblock %}

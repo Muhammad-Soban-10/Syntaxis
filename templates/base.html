@@ -1,0 +1,32 @@
+{% load ui %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<link rel="icon" href="/static/mark.svg" type="image/svg+xml"><title>{% block title %}Overview{% endblock %} · Syntaxis</title>
+<link rel="stylesheet" href="/static/app.css"><script defer src="/static/app.js"></script></head>
+<body><div class="sky"></div>
+{% if user.is_authenticated %}
+<aside id="sidebar">
+<a href="/" class="brandlink">{% include 'brand.html' %}</a>
+<nav><p class="eyebrow">Workspace</p>
+<a href="/" {% if section == "home" %}aria-current="page"{% endif %}>{% icon 'home' %} Overview</a>
+<a href="/incidents/" {% if section == "incidents" or section == "case" %}aria-current="page"{% endif %}>{% icon 'incidents' %} Incidents <small>{{ open_count }}</small></a>
+<a href="/activity/" {% if section == "activity" %}aria-current="page"{% endif %}>{% icon 'activity' %} Activity</a>
+<a href="/estimates/" {% if section == "estimates" %}aria-current="page"{% endif %}>{% icon 'estimates' %} Estimates</a>
+{% if user.role == 'admin' %}<a href="/team/" {% if section == "team" %}aria-current="page"{% endif %}>{% icon 'team' %} Team</a>{% endif %}
+{% if not demo %}<a href='/password/'>{% icon 'lock' %} Change password</a>{% endif %}</nav>
+<div class="sidetail">
+<div class="mode"><span class="dot"></span> {% if demo %}Demo workspace{% else %}Local workspace{% endif %}<p>{% if demo %}Use fictional data only{% else %}Private case records{% endif %}</p></div>
+<div class="who"><b class="avatar">{{ user.initials }}</b><div><strong>{{ user.label }}</strong><span>{{ user.get_role_display }}</span></div>
+<form action="/logout/" method="post">{% csrf_token %}<button class="plain" aria-label="Sign out" title="Sign out">{% icon 'logout' %}</button></form></div>
+</div></aside><button id="shade" aria-label="Close navigation"></button>
+<div class="shell"><header><button class="plain menu" id="menu" aria-label="Toggle navigation">{% icon 'menu' %}</button>
+<form class="search" action="/incidents/">{% icon 'search' %}<input name="q" maxlength="100" value="{{ query }}" aria-label="Search incidents" placeholder="Search incidents or ID…"><kbd>/</kbd></form>
+<div class="grow"></div><span class="role">{{ user.get_role_display }} view</span>
+<details id="notifications"><summary aria-label="Recent activity">{% icon 'bell' %}</summary><div class="pop">
+<strong>Recent activity</strong>{% for e in recent %}<a href="{% url 'case' e.case_id %}">{{ e.case.ref }} · {{ e.action }}<span>{{ e.date|timesince }} ago</span></a>{% empty %}<p>No events yet.</p>{% endfor %}<a href="/activity/">View all activity →</a></div></details>
+<b class="avatar topavatar" title="{{ user.label }}">{{ user.initials }}</b></header>
+<main>{% for m in messages %}<div class="toast {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+{% block main %}{% endblock %}
+<footer>Syntaxis &nbsp; / &nbsp; Muhammad Soban <span>Times in UTC</span></footer></main></div>
+{% else %}
+{% block signin %}{% endblock %}
+{% endif %}</body></html>

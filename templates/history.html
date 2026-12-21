@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block title %}Activity{% endblock %}{% block main %}<div class="heading"><div><h1>Activity</h1><p>Chronological history of the incidents you can access.</p></div></div><section class="glass panel">{% include 'timeline.html' %}{% include 'pages.html' with page=events %}</section>{% endblock %}

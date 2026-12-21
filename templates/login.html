@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load ui %}{% block title %}Sign in{% endblock %}{% block signin %}
+<main class="login"><section class="glass loginbox">{% include 'brand.html' %}
+<h1>{% if demo %}Choose a workspace{% else %}Welcome back{% endif %}</h1>
+<p>{% if demo %}Explore a fictional incident from three perspectives. All demo users share this local dataset.{% else %}Sign in to your incident response workspace.{% endif %}</p>
+{% for m in messages %}<div class="toast error">{{ m }}</div>{% endfor %}
+<form method="post" class="stack">{% csrf_token %}
+{% if demo %}
+<button class="persona" name="persona" value="admin">{% icon 'shield' %}<span>Administrator<small>Assign incidents and review the full queue</small></span>{% icon 'arrow' %}</button>
+<button class="persona" name="persona" value="analyst">{% icon 'activity' %}<span>Security analyst<small>Investigate cases assigned to Zara Malik</small></span>{% icon 'arrow' %}</button>
+<button class="persona" name="persona" value="client">{% icon 'user' %}<span>Client<small>Report incidents and review Sara Ahmed’s cases</small></span>{% icon 'arrow' %}</button>
+<details><summary>Other demo accounts</summary><div class="stack"><button name="persona" value="ali">Ali Khan · Analyst</button><button name="persona" value="hina">Hina Noor · Analyst</button><button name="persona" value="umar">Umar Iqbal · Client</button></div></details>
+{% else %}<label>Username<input name="username" required autocomplete="username" maxlength="150"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="primary">Sign in {% icon 'arrow' %}</button>{% endif %}
+</form></section><p>Muhammad Soban · Incident response workspace</p></main>
+{% endblock %}

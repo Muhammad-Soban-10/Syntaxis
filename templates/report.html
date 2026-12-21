@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% load ui %}{% block title %}Report incident{% endblock %}{% block main %}
+<div class="narrow"><a class="accent" href="/incidents/">{% icon 'back' %} Incidents</a><div class="heading"><div><h1>Report incident</h1><p>Describe the impact. You can add evidence after submission.</p></div></div>
+<form method="post" class="glass panel stack">{% csrf_token %}{{ form.as_div }}<div class="row"><a href="/incidents/">Cancel</a><button class="primary">Submit incident {% icon 'arrow' %}</button></div></form></div>{% endblock %}

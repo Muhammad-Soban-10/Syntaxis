@@ -1,0 +1,12 @@
+*
+!desk/
+!desk/**
+!public/
+!public/**
+!templates/
+!templates/**
+!manage.py
+!run.py
+!requirements.txt
+**/__pycache__/
+**/*.pyc
